@@ -27,9 +27,10 @@ docker run --rm \
 
 ## Daily Job & Logs
 
-- Scheduled job: Fly.io Machine (`delta-bot-sync-9f2`, `d8de064b726228`, `sin`, daily, `--restart no`, exit 0).
-- Latest verified run: 40 articles scraped, `skipped: 40`, `store_name: fileSearchStores/optibotminiclone-4v6gp6to1zvr`.
-- Machines & Logs: https://fly.io/apps/delta-bot-sync-9f2/machines/
+- Deployment target: Fly.io Machine (`delta-bot-sync-9f2`, `d8de064b726228`, `sin`, `shared-cpu-1x:256MB`, `--restart no`, exit 0).
+- Scheduling note: Fly.io does not have a built-in cron trigger for one-shot Machines, and the org is capped at 3 Machines—so daily execution is documented as intended cadence rather than an always-on scheduler Machine.
+- Latest verified run: 40 articles scraped, `added: 0`, `updated: 0`, `skipped: 40`, `store_name: fileSearchStores/optibotminiclone-4v6gp6to1zvr`.
+- Machines & Logs: https://fly.io/apps/delta-bot-sync-9f2/machines/ (org login required).
 - Note: Ephemeral RAG verification logs (`test_assistant.py`) are captured from CLI output (`assets/demo2.png`) because `--rm` machines are removed after exit.
 
 ## Screenshots
