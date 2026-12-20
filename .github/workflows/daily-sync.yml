@@ -1,0 +1,28 @@
+name: Daily Delta Sync
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run daily sync
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORE_NAME: ${{ vars.STORE_NAME }}
+        run: python main.py
+      - name: Upload sync log artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-sync-log
+          path: logs/sync.log
+          if-no-files-found: ignore
