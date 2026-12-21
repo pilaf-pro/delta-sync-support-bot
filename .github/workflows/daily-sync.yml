@@ -31,7 +31,8 @@ jobs:
           FLYCTL_INSTALL: /home/runner/.fly
         run: |
           mkdir -p logs
-          "$FLYCTL_INSTALL/bin/flyctl" logs --app delta-bot-sync-9f2 --no-tail > logs/sync.log || true
+          "$FLYCTL_INSTALL/bin/flyctl" logs --app delta-bot-sync-9f2 --no-tail \
+            | sed -r 's/\x1B\[[0-9;]*[mK]//g' > logs/sync.log || true
           cat logs/sync.log
 
       - name: Upload sync log artefact
