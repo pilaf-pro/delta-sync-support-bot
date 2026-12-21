@@ -11,7 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Install flyctl and add to PATH
+        env:
+          FLYCTL_INSTALL: /home/runner/.fly
+        run: |
+          curl -fsSL https://fly.io/install.sh | sh
+          echo "$FLYCTL_INSTALL/bin" >> "$GITHUB_PATH"
+          "$FLYCTL_INSTALL/bin/flyctl" version
 
       - name: Start existing Fly batch machine
         env:
@@ -22,9 +28,10 @@ jobs:
         if: always()
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLYCTL_INSTALL: /home/runner/.fly
         run: |
           mkdir -p logs
-          fly logs --app delta-bot-sync-9f2 --no-tail > logs/sync.log || true
+          "$FLYCTL_INSTALL/bin/flyctl" logs --app delta-bot-sync-9f2 --no-tail > logs/sync.log || true
 
       - name: Upload sync log artefact
         if: always()
