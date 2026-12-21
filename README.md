@@ -14,9 +14,15 @@ python3 test_assistant.py "How do I add a YouTube video?"
 
 ## Environment Variables
 
+### App / Fly.io Machine Secrets & Vars
+
 - `GEMINI_API_KEY`: Required Gemini API key (do not commit or print in demos).
 - `STORE_NAME`: Target File Search Store resource name (e.g., `fileSearchStores/optibotminiclone-4v6gp6to1zvr`).
 - `ARTICLE_LIMIT`: _(Planned)_ Optional batch-size override; currently hardcoded to `40`.
+
+### GitHub Actions Secrets
+
+- `FLY_API_TOKEN`: Token used by `.github/workflows/daily-sync.yml` to trigger `fly machine start d8de064b726228 --app delta-bot-sync-9f2` and read logs.
 
 ## Chunking & Delta-Sync
 
@@ -35,13 +41,22 @@ docker run --rm \
   delta-bot
 ```
 
-## Daily Job & Logs
+## Daily Job, Schedule & Logs
 
 - Deployment target: Fly.io Machine (`delta-bot-sync-9f2`, `d8de064b726228`, `sin`, `shared-cpu-1x:256MB`, `--restart no`, exit 0).
-- Scheduling note: Fly.io does not have a built-in cron trigger for one-shot Machines, and the org is capped at 3 Machines—so daily execution is documented as intended cadence rather than an always-on scheduler Machine.
+- Automation / Scheduler: Triggered daily via GitHub Actions (`.github/workflows/daily-sync.yml`, `schedule` cron `"0 0 * * *"` + `workflow_dispatch`), which installs `flyctl` and calls `fly machine start d8de064b726228 --app delta-bot-sync-9f2`. The machine exits back to `stopped` after syncing, avoiding a 24/7 always-on VM or extra Machine quota slots (org cap: 3 Machines).
+- Log artifacts: Each workflow run fetches Fly logs (`--no-tail`) and uploads `daily-sync-log` (`logs/sync.log`) as a GitHub Actions artifact.
+- Code update reminder: `fly machine start` runs the image already on `d8de064b726228`—redeploy/update the Machine before relying on the scheduled trigger after editing `main.py` or `Dockerfile`.
 - Latest verified run: 40 articles scraped, `added: 0`, `updated: 0`, `skipped: 40`, `store_name: fileSearchStores/optibotminiclone-4v6gp6to1zvr`.
 - Machines & Logs: [https://fly.io/apps/delta-bot-sync-9f2/machines/](https://fly.io/apps/delta-bot-sync-9f2/machines/) (org login required).
 - Note: Ephemeral RAG verification logs (`test_assistant.py`) are captured from CLI output (`assets/demo2.png`) because `--rm` machines are removed after exit.
+
+```bash
+fly logs --app delta-bot-sync-9f2
+fly machine run . --app delta-bot-sync-9f2 --region sin --rm \
+  --entrypoint python3 -- test_assistant.py "How do I add a YouTube video?"
+fly machine list --app delta-bot-sync-9f2
+```
 
 ## Screenshots
 
