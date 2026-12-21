@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p logs
           "$FLYCTL_INSTALL/bin/flyctl" logs --app delta-bot-sync-9f2 --no-tail > logs/sync.log || true
+          cat logs/sync.log
 
       - name: Upload sync log artefact
         if: always()
