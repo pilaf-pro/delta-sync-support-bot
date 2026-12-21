@@ -2,7 +2,7 @@ name: Daily Delta Sync
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 jobs:
@@ -10,15 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - name: Run daily sync
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Start existing Fly batch machine
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORE_NAME: ${{ vars.STORE_NAME }}
-        run: python main.py
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: fly machine start d8de064b726228 --app delta-bot-sync-9f2
+
+      - name: Fetch Fly logs for artifact
+        if: always()
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          mkdir -p logs
+          fly logs --app delta-bot-sync-9f2 --no-tail > logs/sync.log || true
+
       - name: Upload sync log artefact
         if: always()
         uses: actions/upload-artifact@v4
